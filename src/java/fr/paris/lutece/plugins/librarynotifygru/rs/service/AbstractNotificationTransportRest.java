@@ -171,7 +171,8 @@ abstract class AbstractNotificationTransportRest implements INotificationTranspo
                 strError = "LibraryNotifyGru - AbstractNotificationTransportRest.send invalid response : " + response.getStatus( );
             }
 
-            _logger.error( strError );
+            // the status received is not written: it is a text of the service
+            _logger.error( "LibraryNotifyGru - AbstractNotificationTransportRest.send: {}", response == null ? "the response is null" : "the status of the response is unknown" );
             throw new NotifyGruException( strError );
         }
 

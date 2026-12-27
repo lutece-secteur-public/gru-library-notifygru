@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.librarynotifygru.services;
 
+import fr.paris.lutece.plugins.librarynotifygru.exception.NotifyGruErrors;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -114,7 +115,7 @@ public class StatisticsNotifierService implements INotifierServiceProvider
         catch( Exception e )
         {
             String strError = "Error connecting to '" + strWsUrl + "' : ";
-            AppLogService.error( strError + e.getMessage( ), e );
+            AppLogService.error( strError + NotifyGruErrors.describe( e ) );
 
             gruResponse.setStatus( NotifyGruResponse.STATUS_ERROR );
             Event event = new Event( );

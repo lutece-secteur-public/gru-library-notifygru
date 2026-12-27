@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.librarynotifygru.rs.service;
 
+import fr.paris.lutece.plugins.librarynotifygru.exception.NotifyGruErrors;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import fr.paris.lutece.plugins.librarynotifygru.exception.NotifyGruException;
@@ -74,7 +75,7 @@ public class HttpAccessTransport implements IHttpTransportProvider
         catch( HttpAccessException e )
         {
             String strError = "LibraryNotifyGru - Error HttpAccessTransport.doPost on URL [" + strUrl + "] : ";
-            _logger.error( strError + e.getMessage( ), e );
+            _logger.error( "{}{}", strError, NotifyGruErrors.describe( e ) );
             throw new NotifyGruException( strError, e );
         }
 
@@ -102,13 +103,13 @@ public class HttpAccessTransport implements IHttpTransportProvider
         catch( HttpAccessException e )
         {
             String strError = "LibraryNotifyGru - Error HttpAccessTransport.doPostJSON on URL [" + strUrl + "] : ";
-            _logger.error( strError + e.getMessage( ), e );
+            _logger.error( "{}{}", strError, NotifyGruErrors.describe( e ) );
             throw new NotifyGruException( strError, e );
         }
         catch( IOException e )
         {
             String strError = "LibraryNotifyGru - Error HttpAccessTransport.doPostJSON on JSON manipulation :";
-            _logger.error( strError + e.getMessage( ), e );
+            _logger.error( "{}{}", strError, NotifyGruErrors.describe( e ) );
             throw new NotifyGruException( strError, e );
         }
     }

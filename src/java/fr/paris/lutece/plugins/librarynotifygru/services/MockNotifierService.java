@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.librarynotifygru.services;
 
+import fr.paris.lutece.plugins.librarynotifygru.exception.NotifyGruErrors;
 import java.util.Arrays;
 import java.util.List;
 
@@ -73,14 +74,16 @@ public class MockNotifierService implements INotifierServiceProvider
 
         try
         {
-            AppLogService.info( "[Livrary notifyGru] Mock notifyer : notification received : " + _mapper.writeValueAsString( notification ) );
+            _mapper.writeValueAsString( notification );
+            // never the notification: it holds the data of a user
+            AppLogService.info( "[Library notifyGru] Mock notifier: notification received" );
 
             gruResponse.setStatus( NotifyGruResponse.STATUS_RECEIVED );
             return gruResponse;
         }
         catch( JsonProcessingException e )
         {
-            AppLogService.error( e );
+            AppLogService.error( "[Library notifyGru] Mock notifier: the notification cannot be written in JSON, " + NotifyGruErrors.describe( e ) );
 
             gruResponse.setStatus( NotifyGruResponse.STATUS_ERROR );
             Event errorEvent = new Event( );

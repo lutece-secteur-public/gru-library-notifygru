@@ -352,7 +352,7 @@ public class NotificationTransportApiManagerRest extends AbstractNotificationTra
         }
         catch( JsonProcessingException e )
         {
-            _logger.error( "LibraryNotifyGru - NotificationTransportApiManagerRest.getToken invalid response [ {} ]", strJson );
+            _logger.error( "LibraryNotifyGru - NotificationTransportApiManagerRest.getToken: the response is not a JSON document, {} characters", strJson.length( ) );
         }
 
         return strToken;
