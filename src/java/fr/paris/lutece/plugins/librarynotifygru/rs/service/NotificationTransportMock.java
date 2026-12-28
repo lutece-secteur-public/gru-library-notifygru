@@ -33,9 +33,11 @@
  */
 package fr.paris.lutece.plugins.librarynotifygru.rs.service;
 
+import fr.paris.lutece.plugins.librarynotifygru.exception.NotifyGruErrors;
 import fr.paris.lutece.plugins.grubusiness.business.notification.Notification;
 import fr.paris.lutece.plugins.grubusiness.business.notification.NotifyGruResponse;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.Map;
 
@@ -50,6 +52,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
  */
 public final class NotificationTransportMock implements INotificationTransportProvider
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private static ObjectMapper _mapper;
 
     /**
@@ -78,17 +81,18 @@ public final class NotificationTransportMock implements INotificationTransportPr
     @Override
     public NotifyGruResponse send( Notification notification )
     {
-        AppLogService.info( "LibraryNotifyGru - NotificationTransportMOCK.send() " );
+        LOGGER.info( "LibraryNotifyGru - NotificationTransportMOCK.send() " );
 
-        if ( AppLogService.isDebugEnabled( ) )
+        if ( LOGGER.isDebugEnabled( ) )
         {
             try
             {
-                AppLogService.debug( "LibraryNotifyGru - NotificationTransportMOCK.send NOTIFICATION:\n" + _mapper.writeValueAsString( notification ) );
+                // only the size: the notification holds the data of a user
+                LOGGER.debug( "LibraryNotifyGru - NotificationTransportMOCK.send: notification of {} characters", _mapper.writeValueAsString( notification ).length( ) );
             }
             catch( JsonProcessingException e )
             {
-                AppLogService.debug( "LibraryNotifyGru - NotificationTransportMOCK.send query not writeable", e );
+                LOGGER.debug( "LibraryNotifyGru - NotificationTransportMOCK.send query not writeable: {}", NotifyGruErrors.describe( e ) );
             }
         }
 

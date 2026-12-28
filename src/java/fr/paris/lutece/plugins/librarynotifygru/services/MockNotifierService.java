@@ -45,13 +45,15 @@ import fr.paris.lutece.plugins.grubusiness.business.notification.Event;
 import fr.paris.lutece.plugins.grubusiness.business.notification.Notification;
 import fr.paris.lutece.plugins.grubusiness.business.notification.NotifyGruResponse;
 import fr.paris.lutece.plugins.grubusiness.service.notification.INotifierServiceProvider;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPropertiesService;
 import jakarta.enterprise.context.ApplicationScoped;
 
 @ApplicationScoped
 public class MockNotifierService implements INotifierServiceProvider
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     ObjectMapper _mapper = new ObjectMapper( );
     private static final String PROPERTY_NOTIFIER_ENABLED = "library-notifygru.notifier.mock.enabled";
 
@@ -76,14 +78,14 @@ public class MockNotifierService implements INotifierServiceProvider
         {
             _mapper.writeValueAsString( notification );
             // never the notification: it holds the data of a user
-            AppLogService.info( "[Library notifyGru] Mock notifier: notification received" );
+            LOGGER.info( "[Library notifyGru] Mock notifier: notification received" );
 
             gruResponse.setStatus( NotifyGruResponse.STATUS_RECEIVED );
             return gruResponse;
         }
         catch( JsonProcessingException e )
         {
-            AppLogService.error( "[Library notifyGru] Mock notifier: the notification cannot be written in JSON, " + NotifyGruErrors.describe( e ) );
+            LOGGER.error( "[Library notifyGru] Mock notifier: the notification cannot be written in JSON, " + NotifyGruErrors.describe( e ) );
 
             gruResponse.setStatus( NotifyGruResponse.STATUS_ERROR );
             Event errorEvent = new Event( );

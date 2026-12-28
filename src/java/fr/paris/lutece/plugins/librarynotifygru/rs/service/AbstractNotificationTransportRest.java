@@ -39,6 +39,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 
+import fr.paris.lutece.plugins.librarynotifygru.exception.NotifyGruErrors;
 import fr.paris.lutece.plugins.grubusiness.business.notification.Notification;
 import fr.paris.lutece.plugins.grubusiness.business.notification.NotifyGruResponse;
 import fr.paris.lutece.plugins.librarynotifygru.exception.NotifyGruException;
@@ -141,11 +142,12 @@ abstract class AbstractNotificationTransportRest implements INotificationTranspo
 
         try
         {
-            _logger.debug( "LibraryNotifyGru - AbstractNotificationTransportRest.send NOTIFICATION:\n {}", _mapper.writeValueAsString( notification ) );
+            // only the size: the notification holds the data of a user
+            _logger.debug( "LibraryNotifyGru - AbstractNotificationTransportRest.send: notification of {} characters", _mapper.writeValueAsString( notification ).length( ) );
         }
         catch( JsonProcessingException e )
         {
-            _logger.debug( "LibraryNotifyGru - AbstractNotificationTransportRest.send query not writeable", e );
+            _logger.debug( "LibraryNotifyGru - AbstractNotificationTransportRest.send query not writeable: {}", NotifyGruErrors.describe( e ) );
         }
 
         // send request
@@ -154,11 +156,11 @@ abstract class AbstractNotificationTransportRest implements INotificationTranspo
 
         try
         {
-            _logger.debug( "LibraryNotifyGru - AbstractNotificationTransportRest.send query response :\n {}", _mapper.writeValueAsString( response ) );
+            _logger.debug( "LibraryNotifyGru - AbstractNotificationTransportRest.send: response of {} characters", _mapper.writeValueAsString( response ).length( ) );
         }
         catch( JsonProcessingException e )
         {
-            _logger.debug( "LibraryNotifyGru - AbstractNotificationTransportRest.send query response not writeable", e );
+            _logger.debug( "LibraryNotifyGru - AbstractNotificationTransportRest.send query response not writeable: {}", NotifyGruErrors.describe( e ) );
         }
 
         if ( ( response == null )

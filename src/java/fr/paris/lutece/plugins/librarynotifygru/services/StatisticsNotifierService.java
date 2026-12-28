@@ -47,7 +47,8 @@ import fr.paris.lutece.plugins.grubusiness.business.notification.Event;
 import fr.paris.lutece.plugins.grubusiness.business.notification.Notification;
 import fr.paris.lutece.plugins.grubusiness.business.notification.NotifyGruResponse;
 import fr.paris.lutece.plugins.grubusiness.service.notification.INotifierServiceProvider;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPropertiesService;
 import fr.paris.lutece.util.httpaccess.HttpAccess;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -55,6 +56,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped
 public class StatisticsNotifierService implements INotifierServiceProvider
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private static final String URL_WS_STATS = "notifications.url.ws.statistics";
     private static final String PROPERTY_NOTIFIER_ENABLED = "library-notifygru.notifier.statistics.enabled";
 
@@ -77,7 +79,7 @@ public class StatisticsNotifierService implements INotifierServiceProvider
      */
     public NotifyGruResponse process( Notification notification )
     {
-        AppLogService.info( " \n \n GRU NOTIFIER - sendNotification( NotificationDTO notification ) \n \n" );
+        LOGGER.debug( "[Library notifyGru] Statistics notifier: notification received" );
 
         return doProcess( AppPropertiesService.getProperty( URL_WS_STATS ), notification );
     }
@@ -110,12 +112,12 @@ public class StatisticsNotifierService implements INotifierServiceProvider
             String strJSON = mapper.writeValueAsString( notification );
             String strResponseJSON = clientHttp.doPostJSON( strWsUrl, strJSON, mapHeadersRequest, mapHeadersResponse );
 
-            AppLogService.debug( strResponseJSON );
+            LOGGER.debug( "[Library notifyGru] Statistics notifier: response of {} characters", strResponseJSON == null ? 0 : strResponseJSON.length( ) );
         }
         catch( Exception e )
         {
             String strError = "Error connecting to '" + strWsUrl + "' : ";
-            AppLogService.error( strError + NotifyGruErrors.describe( e ) );
+            LOGGER.error( strError + NotifyGruErrors.describe( e ) );
 
             gruResponse.setStatus( NotifyGruResponse.STATUS_ERROR );
             Event event = new Event( );
