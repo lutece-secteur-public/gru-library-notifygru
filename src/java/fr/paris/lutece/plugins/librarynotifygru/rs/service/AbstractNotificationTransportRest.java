@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.librarynotifygru.rs.service;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -57,6 +58,7 @@ abstract class AbstractNotificationTransportRest implements INotificationTranspo
 {
     private static ObjectMapper _mapper;
     private static Logger _logger = LogManager.getLogger( AbstractNotificationTransportRest.class );
+    private static final RepeatedErrorLog INVALID_RESPONSES = new RepeatedErrorLog( _logger );
 
     static
     {
@@ -140,27 +142,33 @@ abstract class AbstractNotificationTransportRest implements INotificationTranspo
     {
         Map<String, String> mapParams = new HashMap<>( );
 
-        try
+        if ( _logger.isDebugEnabled( ) )
         {
-            // only the size: the notification holds the data of a user
-            _logger.debug( "LibraryNotifyGru - AbstractNotificationTransportRest.send: notification of {} characters", _mapper.writeValueAsString( notification ).length( ) );
-        }
-        catch( JsonProcessingException e )
-        {
-            _logger.debug( "LibraryNotifyGru - AbstractNotificationTransportRest.send query not writeable: {}", NotifyGruErrors.describe( e ) );
+            try
+            {
+                // only the size: the notification holds the data of a user
+                _logger.debug( "LibraryNotifyGru - AbstractNotificationTransportRest.send: notification of {} characters", _mapper.writeValueAsString( notification ).length( ) );
+            }
+            catch( JsonProcessingException e )
+            {
+                _logger.debug( "LibraryNotifyGru - AbstractNotificationTransportRest.send query not writeable: {}", NotifyGruErrors.describe( e ) );
+            }
         }
 
         // send request
         NotifyGruResponse response = _httpTransport.doPostJSON( _strNotificationEndPoint, mapParams, mapHeadersRequest, notification, NotifyGruResponse.class,
                 _mapper );
 
-        try
+        if ( _logger.isDebugEnabled( ) )
         {
-            _logger.debug( "LibraryNotifyGru - AbstractNotificationTransportRest.send: response of {} characters", _mapper.writeValueAsString( response ).length( ) );
-        }
-        catch( JsonProcessingException e )
-        {
-            _logger.debug( "LibraryNotifyGru - AbstractNotificationTransportRest.send query response not writeable: {}", NotifyGruErrors.describe( e ) );
+            try
+            {
+                _logger.debug( "LibraryNotifyGru - AbstractNotificationTransportRest.send: response of {} characters", _mapper.writeValueAsString( response ).length( ) );
+            }
+            catch( JsonProcessingException e )
+            {
+                _logger.debug( "LibraryNotifyGru - AbstractNotificationTransportRest.send query response not writeable: {}", NotifyGruErrors.describe( e ) );
+            }
         }
 
         if ( ( response == null )
@@ -174,7 +182,8 @@ abstract class AbstractNotificationTransportRest implements INotificationTranspo
             }
 
             // the status received is not written: it is a text of the service
-            _logger.error( "LibraryNotifyGru - AbstractNotificationTransportRest.send: {}", response == null ? "the response is null" : "the status of the response is unknown" );
+            INVALID_RESPONSES.errorWithoutException( _strNotificationEndPoint, "LibraryNotifyGru - AbstractNotificationTransportRest.send on [" + _strNotificationEndPoint + "]: "
+                    + ( response == null ? "the response is null" : "the status of the response is unknown" ) );
             throw new NotifyGruException( strError );
         }
 

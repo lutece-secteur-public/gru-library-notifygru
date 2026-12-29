@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.librarynotifygru.rs.service;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import fr.paris.lutece.plugins.librarynotifygru.exception.NotifyGruErrors;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -56,6 +57,7 @@ import java.util.Map;
 public class HttpAccessTransport implements IHttpTransportProvider
 {
     private static Logger _logger = LogManager.getLogger( HttpAccessTransport.class );
+    private static final RepeatedErrorLog CALL_ERRORS = new RepeatedErrorLog( _logger );
 
     /**
      * {@inheritDoc}
@@ -75,7 +77,7 @@ public class HttpAccessTransport implements IHttpTransportProvider
         catch( HttpAccessException e )
         {
             String strError = "LibraryNotifyGru - Error HttpAccessTransport.doPost on URL [" + strUrl + "] : ";
-            _logger.error( "{}{}", strError, NotifyGruErrors.describe( e ) );
+            CALL_ERRORS.errorWithoutException( "post." + strUrl, strError + NotifyGruErrors.describe( e ) );
             throw new NotifyGruException( strError, e );
         }
 
@@ -103,13 +105,13 @@ public class HttpAccessTransport implements IHttpTransportProvider
         catch( HttpAccessException e )
         {
             String strError = "LibraryNotifyGru - Error HttpAccessTransport.doPostJSON on URL [" + strUrl + "] : ";
-            _logger.error( "{}{}", strError, NotifyGruErrors.describe( e ) );
+            CALL_ERRORS.errorWithoutException( "json." + strUrl, strError + NotifyGruErrors.describe( e ) );
             throw new NotifyGruException( strError, e );
         }
         catch( IOException e )
         {
-            String strError = "LibraryNotifyGru - Error HttpAccessTransport.doPostJSON on JSON manipulation :";
-            _logger.error( "{}{}", strError, NotifyGruErrors.describe( e ) );
+            String strError = "LibraryNotifyGru - Error HttpAccessTransport.doPostJSON on URL [" + strUrl + "], the notification or the response is not valid JSON : ";
+            CALL_ERRORS.errorWithoutException( "content." + strUrl, strError + NotifyGruErrors.describe( e ) );
             throw new NotifyGruException( strError, e );
         }
     }

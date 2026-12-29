@@ -33,6 +33,8 @@
  */
 package fr.paris.lutece.plugins.librarynotifygru.services;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import fr.paris.lutece.plugins.librarynotifygru.exception.NotifyGruErrors;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -57,6 +59,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 public class StatisticsNotifierService implements INotifierServiceProvider
 {
     private static final Logger LOGGER = LogManager.getLogger( );
+    private static final RepeatedErrorLog CALL_ERRORS = new RepeatedErrorLog( LOGGER );
     private static final String URL_WS_STATS = "notifications.url.ws.statistics";
     private static final String PROPERTY_NOTIFIER_ENABLED = "library-notifygru.notifier.statistics.enabled";
 
@@ -116,8 +119,8 @@ public class StatisticsNotifierService implements INotifierServiceProvider
         }
         catch( Exception e )
         {
-            String strError = "Error connecting to '" + strWsUrl + "' : ";
-            LOGGER.error( strError + NotifyGruErrors.describe( e ) );
+            CALL_ERRORS.errorWithoutException( strWsUrl + ( e instanceof JsonProcessingException ? ".content" : "" ), ( e instanceof JsonProcessingException
+                    ? "The statistics notification cannot be written in JSON for '" : "The statistics notification could not be sent to '" ) + strWsUrl + "' : " + NotifyGruErrors.describe( e ) );
 
             gruResponse.setStatus( NotifyGruResponse.STATUS_ERROR );
             Event event = new Event( );

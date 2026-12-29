@@ -183,6 +183,8 @@ public class ServiceAnswerNotLoggedTest
     private void answer( int nStatus, String strBody )
     {
         _listLines.clear( );
+        // the errors are counted by address: another address for each answer, so that each error is written
+        _strUrl = _strUrl + "a/";
         _nStatus = nStatus;
         _strBody = strBody;
     }
