@@ -37,6 +37,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import fr.paris.lutece.plugins.grubusiness.business.notification.EnumNotificationType;
 import fr.paris.lutece.plugins.grubusiness.business.notification.Event;
 import fr.paris.lutece.plugins.grubusiness.business.notification.Notification;
@@ -55,6 +58,7 @@ import jakarta.inject.Inject;
 @ApplicationScoped
 public class NotificationService
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     private List<INotifierServiceProvider> _notifiers;
     private Instance<INotifierServiceProvider> _notifiersInstance;
 
@@ -72,6 +76,11 @@ public class NotificationService
     public void init( )
     {
         _notifiers = _notifiersInstance.stream( ).filter( INotifierServiceProvider::isEnabled ).toList( );
+
+        if ( _notifiers.isEmpty( ) )
+        {
+            LOGGER.error( "No notifier is installed and enabled: no notification is sent by this site. Install a module that provides an INotifierServiceProvider" );
+        }
     }
 
     /**
